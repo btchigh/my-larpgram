@@ -1,0 +1,30 @@
+name: Build LarpGram dylib
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile dylib
+        run: |
+          xcrun --sdk iphoneos clang \
+            -arch arm64 \
+            -dynamiclib \
+            -fobjc-arc \
+            -mios-version-min=15.0 \
+            -install_name @rpath/LarpGram.dylib \
+            -framework UIKit \
+            -framework Foundation \
+            Tweak.m -o LarpGram.dylib
+
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: LarpGram-dylib
+          path: LarpGram.dylib
